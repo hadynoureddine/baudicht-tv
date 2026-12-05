@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baudicht Cup | TV</title>
+<!-- Alle Bilder, Logos und Styles kommen direkt von Denis' Seite -->
+<base href="https://denisnurajj.github.io/baudicht-cup/">
+<link rel="stylesheet" href="style.css?v=centered-names-same-bg-20261202-12">
+<link rel="stylesheet" href="mobile-table.css?v=20261202-3">
+<style id="actual-background-image-override">
+html{background:#031638!important}
+body{background:transparent!important;isolation:isolate}
+body::before{content:"";position:fixed!important;inset:0!important;z-index:0!important;pointer-events:none!important;background:url("ChatGPT-Bild%202.%20Dez.%202026%2C%2000_56_54.png?v=20261202-6") center top/cover no-repeat!important}
+body::after,#table.tab::before,#table.tab::after{display:none!important;content:none!important}
+body>*{position:relative;z-index:1}
+</style>
+<style id="tv-layout">
+/* Nur Grössen und Anordnung für den Fernseher – Farben, Hintergrund, Logos bleiben wie auf der Live-Seite */
+html,body{height:100vh!important;overflow:hidden!important}
+body{display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;min-height:0!important}
+body>header{padding:1vh 2vw!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3vw!important}
+body>header .brand{margin:0!important}
+body>header .brand .header-baudicht-logo{width:auto!important;height:13vh!important;max-height:none!important;transform:scale(1.18)!important}
+body>header p{margin:0!important;font-size:3vh!important}
+#tvclock{font-size:3.4vh;font-weight:900;color:#ffeb00;letter-spacing:2px;font-variant-numeric:tabular-nums}
+.tv-main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:2vw;padding:1.6vh 2vw 1.6vh;min-height:0}
+body #table.tab{display:flex!important;flex-direction:column!important;margin:0!important;padding:0!important;max-width:none!important;width:auto!important;min-height:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body #table.tab h2{margin:0 0 .8vh!important;font-size:3vh!important;padding:0!important}
+body #table.tab #standings{flex:1;min-height:0;overflow:hidden!important}
+body #table.tab #standings table{height:100%;table-layout:fixed;font-size:2.15vh!important}
+body #table.tab #standings th,body #table.tab #standings td{padding:0 .7vw!important;height:auto!important;line-height:1.1!important;font-size:2.15vh!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body #table.tab #standings th{padding:.6vh .7vw!important}
+body #table.tab #standings col.rank-col{width:6%}body #table.tab #standings col.team-col{width:58%}
+body #table.tab #standings .team-cell{gap:.8vw!important}
+body #table.tab #standings .team-cell img.team-logo{width:2.7vh!important;height:2.7vh!important;padding:.15vh!important;border-radius:.5vh!important;flex:none}
+body #table.tab #standings .team-info{display:flex;align-items:center;gap:.8vw;min-width:0}
+body #table.tab #standings .team-name{overflow:hidden;text-overflow:ellipsis}
+body #table.tab #standings tr.qualification-divider td{font-size:1.6vh!important;padding:.2vh!important}
+body #nextmatch{margin:0!important;width:auto!important;max-width:none!important;align-self:start;padding:2.4vh 1.4vw!important}
+body #nextmatch .next-label,body #nextmatch .ready-divider{font-size:2.2vh!important;margin-bottom:1.2vh}
+body #nextmatch .ready-divider{margin-top:2.4vh}
+body #nextmatch .next-teams{align-items:center}
+body #nextmatch .next-teams>span{display:flex!important;flex-direction:column!important;align-items:center!important;gap:1vh}
+body #nextmatch .next-teams>span img.team-logo{width:9vh!important;height:9vh!important}
+body #nextmatch .next-teams>span>span{font-size:3vh!important}
+body #nextmatch .next-teams strong{font-size:2.6vh}
+body #nextmatch .next-time{font-size:2.2vh!important;margin-top:1.2vh}
+#tvstatus{position:fixed;right:1.2vw;bottom:.8vh;z-index:5;font:600 1.5vh Arial,sans-serif;color:#9ec8ff;opacity:.8}
+#tvstatus.bad{color:#ff7a7a;opacity:1}
+</style>
+</head>
+<body>
+<header><div class="brand"><img class="header-baudicht-logo" src="Baudicht%20Original%20Richtig.png" alt="BauDicht AG Original Logo"></div><p>06. DEZEMBER 2026 · GAIS</p><span id="tvclock">--:--</span></header>
+
+<div class="tv-main">
+  <section id="table" class="tab"><h2>Live-Tabelle</h2><div id="standings"></div></section>
+
+  <section id="nextmatch" class="next-match">
+    <div class="current-game">
+      <div class="next-label">AKTUELL / AUF DEM FELD</div>
+      <div class="next-teams"><span id="currentHome">–</span><strong>VS</strong><span id="currentAway">–</span></div>
+      <div id="currentTime" class="next-time">Spielplan wird geladen…</div>
+    </div>
+    <div class="ready-divider">NÄCHSTES SPIEL · READY MACHEN</div>
+    <div class="next-teams"><span id="nextHome">–</span><strong>VS</strong><span id="nextAway">–</span></div>
+    <div id="nextTime" class="next-time">Spielplan wird geladen…</div>
+  </section>
+</div>
+<div id="tvstatus">verbinde …</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+  const POLL_MS = 5000;
+  const STAGES = [['playin','PLAYOFF'],['r16','ACHTELFINALE'],['qf','VIERTELFINALE'],['sf','HALBFINALE'],['third','SPIEL UM PLATZ 3'],['f','FINALE']];
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const played = m => m && m.hs != null && m.as != null && m.hs !== '' && m.as !== '';
+
+  const tick = () => { $('tvclock').textContent = new Date().toLocaleTimeString('de-CH', { hour:'2-digit', minute:'2-digit' }); };
+  tick(); setInterval(tick, 10000);
+
+  const cfg = window.BAUDICHT_CONFIG || {};
+  let db = null;
+  try { db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY); } catch (e) {}
+
+  const SOURCES = [['tournament_state','state'],['baudicht_state','payload']];
+  let srcIdx = 0, lastJson = '';
+  async function load() {
+    for (let i = 0; i < SOURCES.length; i++) {
+      const k = (srcIdx + i) % SOURCES.length, [tbl, col] = SOURCES[k];
+      const { data, error } = await db.from(tbl).select(col).eq('id', 1).single();
+      if (!error && data && data[col]) { srcIdx = k; return data[col]; }
+    }
+    throw new Error('keine Daten');
+  }
+
+  const logo = (s, i) => { const u = s.teamLogos?.[i]; return u ? `<img class="team-logo" src="${esc(u)}" alt="">` : ''; };
+  const idxForName = (s, n) => (s.teams || []).findIndex(t => String(t).toLowerCase() === String(n || '').toLowerCase());
+  function side(s, idx, override) {
+    if (typeof idx === 'number') return { n: override || s.teams?.[idx] || ('Team ' + (idx + 1)), l: logo(s, idx) };
+    const n = override || idx || 'offen', j = idxForName(s, n);
+    return { n, l: j >= 0 ? logo(s, j) : '' };
+  }
+  const timeLabel = slot => { const t = 8 * 60 + 30 + slot * 10; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+
+  function renderTable(s) {
+    const rows = (s.teams || []).map((n, i) => ({ i, n, sp:0, s:0, u:0, nl:0, gf:0, ga:0, p:0 }));
+    for (const m of (s.matches || [])) {
+      if (!played(m) || typeof m.h !== 'number' || typeof m.a !== 'number') continue;
+      const h = rows[m.h], a = rows[m.a]; if (!h || !a) continue;
+      const hs = +m.hs, as = +m.as;
+      h.sp++; a.sp++; h.gf += hs; h.ga += as; a.gf += as; a.ga += hs;
+      if (hs > as) { h.s++; h.p += 3; a.nl++; } else if (hs < as) { a.s++; a.p += 3; h.nl++; } else { h.u++; a.u++; h.p++; a.p++; }
+    }
+    rows.sort((x, y) => y.p - x.p || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || String(x.n).localeCompare(String(y.n)));
+    let html = '<table><colgroup><col class="rank-col"><col class="team-col"><col><col><col><col><col><col></colgroup>' +
+      '<thead><tr><th>#</th><th>Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>TD</th><th>Pkt</th></tr></thead><tbody>';
+    rows.forEach((r, k) => {
+      if (k === 8) html += '<tr class="qualification-divider"><td colspan="8">PLAYOFF-RUNDE · PLÄTZE 9–24</td></tr>';
+      html += `<tr><td>${k + 1}</td><td class="team-cell"><span class="team-info">${logo(s, r.i)}<span class="team-name">${esc(r.n)}</span></span></td>` +
+        `<td>${r.sp}</td><td>${r.s}</td><td>${r.u}</td><td>${r.nl}</td><td>${r.gf - r.ga}</td><td><b>${r.p}</b></td></tr>`;
+    });
+    $('standings').innerHTML = html + '</tbody></table>';
+  }
+
+  function renderNext(s) {
+    const list = (s.matches || []).map((m, i) => ({ m, stage: 'LIGASPIEL', time: timeLabel(i) }));
+    for (const [key, label] of STAGES) {
+      const arr = s.playoffs?.[key];
+      if (Array.isArray(arr)) arr.forEach(m => list.push({ m, stage: label, time: '' }));
+    }
+    const open = list.filter(x => x.m && !played(x.m));
+    const fill = (x, H, A, T, emptyTxt) => {
+      if (!x) { $(H).innerHTML = `<span class="team-name">${emptyTxt}</span>`; $(A).innerHTML = ''; $(T).textContent = ''; return; }
+      const h = side(s, x.m.h, x.m.hname), a = side(s, x.m.a, x.m.aname);
+      $(H).innerHTML = `${h.l}<span class="team-name">${esc(h.n)}</span>`;
+      $(A).innerHTML = `${a.l}<span class="team-name">${esc(a.n)}</span>`;
+      $(T).textContent = x.stage + (x.time ? ' · ' + x.time + ' UHR' : '');
+    };
+    fill(open[0], 'currentHome', 'currentAway', 'currentTime', 'Alle Spiele beendet');
+    fill(open[1], 'nextHome', 'nextAway', 'nextTime', 'Kein weiteres Spiel geplant');
+  }
+
+  async function poll() {
+    const st = $('tvstatus');
+    if (!db) { st.textContent = 'Verbindung fehlgeschlagen – Seite neu laden'; st.className = 'bad'; return; }
+    try {
+      const s = await load(), j = JSON.stringify(s);
+      if (j !== lastJson) { lastJson = j; renderTable(s); renderNext(s); }
+      st.className = ''; st.textContent = 'live · ' + new Date().toLocaleTimeString('de-CH');
+    } catch (e) { st.className = 'bad'; st.textContent = 'keine Verbindung – versuche weiter'; }
+  }
+  poll(); setInterval(poll, POLL_MS);
+  try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {}
+}
+</script>
+</body>
+</html>

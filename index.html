@@ -62,6 +62,41 @@ td b{color:#ffeb00}
 .ad.on{opacity:1;visibility:visible;transition:opacity .7s}
 .ad img{max-width:84vw;max-height:80vh;width:auto;height:auto;object-fit:contain;display:block}
 
+/* Playoffs: Turnierbaum */
+.bk{display:grid;gap:1.4vw;height:calc(100% - 5.4vh)}
+.bk.pi{grid-template-columns:minmax(0,1fr) 3vw minmax(0,1fr)}
+.bk.tree{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rnd{display:flex;flex-direction:column;min-height:0}
+.rh{font-size:2.1vh;font-weight:800;letter-spacing:.25vw;color:#9ec8ff;text-align:center;margin-bottom:.6vh;white-space:nowrap}
+.rb{flex:1;display:flex;flex-direction:column;justify-content:space-around;min-height:0}
+.ar{display:flex;flex-direction:column;justify-content:space-around;padding-top:2.7vh;color:#ffd76a;font-size:3vh;font-weight:900;text-align:center}
+.mc{background:rgba(2,16,42,.62);border:1px solid #3972c5;border-radius:1vh;overflow:hidden}
+.mc.live{border:2px solid #ffeb00;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 2.2vh rgba(255,235,0,.45)}50%{box-shadow:0 0 .3vh rgba(255,235,0,.1)}}
+.tr{display:grid;grid-template-columns:2.6vh 2.8vh minmax(0,1fr) auto;align-items:center;gap:.5vw;height:3.55vh;padding:0 .6vw;font-size:2.05vh;font-weight:700}
+.tr+.tr{border-top:1px solid rgba(160,200,255,.18)}
+.tr img{width:2.8vh;height:2.8vh;object-fit:contain;background:#fff;border-radius:.4vh;padding:.15vh}
+.tr .rk{color:#9ec8ff;font-size:1.7vh;text-align:right}
+.tr .nm2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+.tr .sc{color:#ffeb00;font-variant-numeric:tabular-nums;min-width:2vh;text-align:right}
+.tr.win .nm2{color:#ffeb00}
+.tr.out{opacity:.38}
+.tr.ph .nm2{color:#9ec8ff;font-style:italic;text-transform:none;font-weight:600}
+.fin .rb{justify-content:center;gap:2vh}
+.fin .mc .tr{height:4.6vh;font-size:2.5vh}
+.fin .mc .tr img{width:3.6vh;height:3.6vh}
+.fin .rh2{font-size:2vh;font-weight:800;letter-spacing:.25vw;color:#9ec8ff;text-align:center;margin-bottom:.6vh}
+.fin .rh2.gold{color:#ffd76a;font-size:2.6vh}
+/* Siegerbildschirm */
+#v-winner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center}
+.wk{font-size:3.2vh;font-weight:900;letter-spacing:.6vw;color:#ffd76a}
+.wl img{width:26vh;height:26vh;object-fit:contain;background:#fff;border-radius:3vh;padding:1.5vh;box-shadow:0 0 7vh rgba(255,215,106,.5)}
+.wn{font-size:7vh;font-weight:900;text-transform:uppercase;line-height:1.05;max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod{display:flex;gap:3vw;margin-top:1vh}
+.pd{display:flex;align-items:center;gap:1vw;background:rgba(2,16,42,.62);border:1px solid #3972c5;border-radius:1.2vh;padding:1vh 1.4vw;font-size:2.7vh;font-weight:800;text-transform:uppercase}
+.pd img{width:5vh;height:5vh;object-fit:contain;background:#fff;border-radius:.6vh;padding:.3vh}
+.pd .pl{color:#9ec8ff}
+#tst{position:fixed;left:1vw;bottom:1vh;z-index:40;background:#c62828;color:#fff;font:800 1.8vh Arial,sans-serif;padding:.5vh 1vw;border-radius:.6vh;display:none}
 #bar{position:fixed;left:0;bottom:0;height:.6vh;background:#ffeb00;z-index:30;width:0}
 #st{position:fixed;right:1.2vw;bottom:1vh;z-index:30;font:600 1.5vh Arial,sans-serif;color:#9ec8ff;opacity:.75}
 #st.bad{color:#ff7a7a;opacity:1}
@@ -95,12 +130,25 @@ td b{color:#ffeb00}
         <div class="tme" id="nT">Spielplan wird geladen…</div>
       </div>
     </section>
+
+    <section class="view" id="v-bracket">
+      <div class="ttl" id="bkTitle">Playoffs</div>
+      <div id="bracket"></div>
+    </section>
+
+    <section class="view" id="v-winner">
+      <div class="wk">SIEGER BAUDICHT CUP 2026</div>
+      <div class="wl" id="wLogo"></div>
+      <div class="wn" id="wName">–</div>
+      <div class="pod" id="wPod"></div>
+    </section>
   </main>
 </div>
 
 <div class="ad" id="v-ad"><img id="adimg" alt=""></div>
 <div id="bar"></div>
 <div id="st">verbinde …</div>
+<div id="tst">TESTMODUS · erfundene Resultate</div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -196,11 +244,10 @@ td b{color:#ffeb00}
 
   function renderNext(s) {
     const list = (s.matches || []).map((m, i) => ({ m, stage: 'LIGASPIEL', time: timeLabel(i) }));
-    for (const [key, label] of STAGES) {
-      const arr = s.playoffs?.[key];
-      if (Array.isArray(arr)) arr.forEach(m => list.push({ m, stage: label, time: '' }));
-    }
+    const B = buildBracket(s);
+    for (const [key, label] of STAGES) B[key].forEach((m, i) => list.push({ m, stage: label, time: timeLabel(OFFS[key] + i), key, i }));
     const open = list.filter(x => x.m && !played(x.m));
+    LIVE = open[0] && open[0].key ? open[0].key + ':' + open[0].i : null;
     const fill = (x, H, A, T, emptyTxt) => {
       if (!x) { $(H).innerHTML = `<span>${emptyTxt}</span>`; $(A).innerHTML = ''; $(T).textContent = ''; return; }
       const h = side(s, x.m.h, x.m.hname), a = side(s, x.m.a, x.m.aname);
@@ -212,21 +259,146 @@ td b{color:#ffeb00}
     fill(open[1], 'nH', 'nA', 'nT', 'Kein weiteres Spiel geplant');
   }
 
+  /* ---------- Playoffs ---------- */
+  const params = new URLSearchParams(location.search);
+  const TEST = (params.get('test') || '').toLowerCase();
+  const FORCE = (params.get('modus') || '').toLowerCase();
+  const OFFS = { playin:48, r16:56, qf:64, sf:68, third:70, f:71 };
+  let LIVE = null, STATE = null;
+
+  function rankRows(s) {
+    const rows = (s.teams || []).map((n, i) => ({ i, n, p:0, gf:0, ga:0 }));
+    for (const m of (s.matches || [])) {
+      if (!played(m) || typeof m.h !== 'number' || typeof m.a !== 'number') continue;
+      const h = rows[m.h], a = rows[m.a]; if (!h || !a) continue;
+      const hs = +m.hs, as = +m.as;
+      h.gf += hs; h.ga += as; a.gf += as; a.ga += hs;
+      if (hs > as) h.p += 3; else if (hs < as) a.p += 3; else { h.p++; a.p++; }
+    }
+    return rows.sort((x, y) => y.p - x.p || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || String(x.n).localeCompare(String(y.n)));
+  }
+  const winnerOf = m => { if (!played(m)) return null; const hs = +m.hs, as = +m.as;
+    if (hs === as) return m.wo === 'h' ? m.h : m.wo === 'a' ? m.a : null; return hs > as ? m.h : m.a; };
+  const loserOf = m => { const w = winnerOf(m); return w == null ? null : (w === m.h ? m.a : m.h); };
+
+  // Gleiche Paarungslogik wie Denis' Seite
+  function buildBracket(s) {
+    const rk = rankRows(s).map(r => r.n), P = s.playoffs || {};
+    const mk = (key, i, h, a) => { const o = (P[key] || [])[i] || {}; return { key, i, h, a, hs: o.hs ?? null, as: o.as ?? null, wo: o.winnerOverride ?? null }; };
+    const B = {};
+    B.playin = [...Array(8)].map((_, i) => mk('playin', i, rk[8 + i] || 'Platz ' + (9 + i), rk[23 - i] || 'Platz ' + (24 - i)));
+    B.r16 = [...Array(8)].map((_, i) => mk('r16', i, rk[i] || 'Platz ' + (i + 1), winnerOf(B.playin[i]) || 'Sieger Playoff ' + (i + 1)));
+    B.qf = [...Array(4)].map((_, i) => mk('qf', i, winnerOf(B.r16[2 * i]) || 'Sieger AF ' + (2 * i + 1), winnerOf(B.r16[2 * i + 1]) || 'Sieger AF ' + (2 * i + 2)));
+    B.sf = [...Array(2)].map((_, i) => mk('sf', i, winnerOf(B.qf[2 * i]) || 'Sieger VF ' + (2 * i + 1), winnerOf(B.qf[2 * i + 1]) || 'Sieger VF ' + (2 * i + 2)));
+    B.third = [mk('third', 0, loserOf(B.sf[0]) || 'Verlierer HF 1', loserOf(B.sf[1]) || 'Verlierer HF 2')];
+    B.f = [mk('f', 0, winnerOf(B.sf[0]) || 'Sieger HF 1', winnerOf(B.sf[1]) || 'Sieger HF 2')];
+    B.ranks = Object.fromEntries(rk.map((n, k) => [n, k + 1]));
+    return B;
+  }
+
+  const leagueDone = s => (s.matches || []).length > 0 && (s.matches || []).every(played);
+  function modeOf(s) {
+    if (!s) return FORCE === 'playoffs' ? 'playoffs' : 'liga';
+    if (FORCE === 'liga') return 'liga';
+    const B = buildBracket(s);
+    if (winnerOf(B.f[0]) && (FORCE === 'playoffs' || leagueDone(s))) return 'done';
+    if (FORCE === 'playoffs' || leagueDone(s)) return 'playoffs';
+    return 'liga';
+  }
+
+  function teamLine(s, B, name, score, cls, showRank) {
+    const j = idxForName(s, name), known = j >= 0;
+    const lg = known && s.teamLogos?.[j] ? `<img src="${esc(s.teamLogos[j])}" alt="">` : '<span></span>';
+    const rk = showRank && B.ranks[name] ? B.ranks[name] + '.' : '';
+    return `<div class="tr ${cls} ${known ? '' : 'ph'}"><span class="rk">${rk}</span>${lg}<span class="nm2">${esc(name)}</span><span class="sc">${score ?? ''}</span></div>`;
+  }
+  function card(s, B, m, showRank) {
+    const w = winnerOf(m), done = w != null;
+    const ch = done ? (w === m.h ? 'win' : 'out') : '', ca = done ? (w === m.a ? 'win' : 'out') : '';
+    const live = LIVE === m.key + ':' + m.i ? ' live' : '';
+    return `<div class="mc${live}">${teamLine(s, B, m.h, m.hs, ch, showRank)}${teamLine(s, B, m.a, m.as, ca, showRank)}</div>`;
+  }
+
+  function renderBracket(s) {
+    const B = buildBracket(s);
+    const piOpen = B.playin.some(m => !played(m));
+    if (piOpen) {
+      $('bkTitle').textContent = 'Playoffs · Wer spielt gegen wen?';
+      $('bracket').className = 'bk pi';
+      $('bracket').innerHTML =
+        `<div class="rnd"><div class="rh">PLAY-IN · PLÄTZE 9–24</div><div class="rb">${B.playin.map(m => card(s, B, m, true)).join('')}</div></div>` +
+        `<div class="ar">${B.playin.map(() => '<div>›</div>').join('')}</div>` +
+        `<div class="rnd"><div class="rh">ACHTELFINALE</div><div class="rb">${B.r16.map(m => card(s, B, m, true)).join('')}</div></div>`;
+    } else {
+      $('bkTitle').textContent = 'K.-o.-Phase';
+      $('bracket').className = 'bk tree';
+      $('bracket').innerHTML =
+        `<div class="rnd"><div class="rh">ACHTELFINALE</div><div class="rb">${B.r16.map(m => card(s, B, m, false)).join('')}</div></div>` +
+        `<div class="rnd"><div class="rh">VIERTELFINALE</div><div class="rb">${B.qf.map(m => card(s, B, m, false)).join('')}</div></div>` +
+        `<div class="rnd"><div class="rh">HALBFINALE</div><div class="rb">${B.sf.map(m => card(s, B, m, false)).join('')}</div></div>` +
+        `<div class="rnd fin"><div class="rb"><div><div class="rh2 gold">FINALE</div>${card(s, B, B.f[0], false)}</div>` +
+        `<div><div class="rh2">SPIEL UM PLATZ 3</div>${card(s, B, B.third[0], false)}</div></div></div>`;
+    }
+  }
+
+  function renderWinner(s) {
+    const B = buildBracket(s);
+    const first = winnerOf(B.f[0]), second = loserOf(B.f[0]), third = winnerOf(B.third[0]);
+    const lg = n => { const j = idxForName(s, n); return j >= 0 && s.teamLogos?.[j] ? `<img src="${esc(s.teamLogos[j])}" alt="">` : ''; };
+    $('wLogo').innerHTML = first ? lg(first) : '';
+    $('wName').textContent = first || '–';
+    $('wPod').innerHTML = [[2, second], [3, third]].filter(x => x[1]).map(([p, n]) =>
+      `<div class="pd"><span class="pl">${p}. Platz</span>${lg(n)}<span>${esc(n)}</span></div>`).join('');
+  }
+
+  function renderAll(s) { renderTable(s); renderNext(s); renderBracket(s); renderWinner(s); }
+
+  /* Testmodus: echte Teams und Logos, erfundene Resultate */
+  function fake(s0) {
+    const s = JSON.parse(JSON.stringify(s0 || {}));
+    if (!Array.isArray(s.teams) || !s.teams.length) s.teams = [...Array(24)].map((_, i) => 'Team ' + (i + 1));
+    let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const pair = () => { let h = Math.floor(rnd() * 5), a = Math.floor(rnd() * 5); if (h === a) h++; return [h, a]; };
+    if (!Array.isArray(s.matches) || !s.matches.length) {
+      s.matches = []; for (let r = 0; r < 4; r++) for (let i = 0; i < 12; i++) s.matches.push({ h: (i * 2 + r) % 24, a: (i * 2 + 1 + r * 3) % 24 });
+    }
+    s.matches = s.matches.map(m => { const [h, a] = pair(); return { ...m, hs: h, as: a }; });
+    const done = { playin: 0, r16: 0, qf: 0, sf: 0, third: 0, f: 0 };
+    if (TEST === 'playin') done.playin = 3;
+    else if (TEST === 'sieger') Object.assign(done, { playin: 8, r16: 8, qf: 4, sf: 2, third: 1, f: 1 });
+    else Object.assign(done, { playin: 8, r16: 8, qf: 2 });
+    s.playoffs = {};
+    for (const [k, n] of [['playin', 8], ['r16', 8], ['qf', 4], ['sf', 2], ['third', 1], ['f', 1]])
+      s.playoffs[k] = [...Array(n)].map((_, i) => { if (i < done[k]) { const [h, a] = pair(); return { hs: h, as: a }; } return { hs: null, as: null }; });
+    return s;
+  }
+  if (TEST) $('tst').style.display = 'block';
+
   async function poll() {
     const st = $('st');
-    if (!db) { st.textContent = 'Verbindung fehlgeschlagen – Seite neu laden'; st.className = 'bad'; return; }
+    if (!db) { st.textContent = 'Verbindung fehlgeschlagen – Seite neu laden'; st.className = 'bad'; if (TEST && !STATE) { STATE = fake(null); renderAll(STATE); } return; }
     try {
-      const s = await load(), j = JSON.stringify(s);
-      if (j !== lastJson) { lastJson = j; renderTable(s); renderNext(s); }
+      let s = await load(); if (TEST) s = fake(s);
+      const j = JSON.stringify(s);
+      if (j !== lastJson) { lastJson = j; STATE = s; renderAll(s); }
       st.className = ''; st.textContent = 'live · ' + new Date().toLocaleTimeString('de-CH');
-    } catch (e) { st.className = 'bad'; st.textContent = 'keine Verbindung – versuche weiter'; }
+    } catch (e) {
+      st.className = 'bad'; st.textContent = 'keine Verbindung – versuche weiter';
+      if (TEST && !STATE) { STATE = fake(null); renderAll(STATE); }
+    }
   }
   poll(); setInterval(poll, POLL_MS);
 
   /* ---------- Rotation ---------- */
   let adIdx = -1;
   try { adIdx = parseInt(localStorage.getItem('bdtvAd') ?? '-1', 10); if (isNaN(adIdx)) adIdx = -1; } catch (e) {}
-  const PHASES = [['v-table', TABLE_S], ['v-games', GAMES_S], ['v-ad', AD_S]];
+  // Liga: Tabelle → Spiele → Sponsor | Playoffs: Turnierbaum → Spiele → Sponsor | Nach dem Final: Sieger → Turnierbaum → Sponsor
+  const PLANS = {
+    liga:     [['v-table', TABLE_S], ['v-games', GAMES_S], ['v-ad', AD_S]],
+    playoffs: [['v-bracket', TABLE_S], ['v-games', GAMES_S], ['v-ad', AD_S]],
+    done:     [['v-winner', TABLE_S], ['v-bracket', GAMES_S], ['v-ad', AD_S]]
+  };
+  const VIEWS = ['v-table', 'v-games', 'v-ad', 'v-bracket', 'v-winner'];
   let phase = -1;
 
   function showAd() {
@@ -239,10 +411,11 @@ td b{color:#ffeb00}
   }
 
   function next() {
-    phase = (phase + 1) % PHASES.length;
-    const [id, secs] = PHASES[phase];
+    const plan = PLANS[modeOf(STATE)];
+    phase = (phase + 1) % plan.length;
+    const [id, secs] = plan[phase];
     if (id === 'v-ad') showAd();
-    for (const [vid] of PHASES) $(vid).classList.toggle('on', vid === id);
+    for (const vid of VIEWS) $(vid).classList.toggle('on', vid === id);
     const bar = $('bar');
     bar.style.transition = 'none'; bar.style.width = '0';
     void bar.offsetWidth;

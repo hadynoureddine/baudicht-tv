@@ -16,76 +16,133 @@ body::after,#table.tab::before,#table.tab::after{display:none!important;content:
 body>*{position:relative;z-index:1}
 </style>
 <style id="tv-layout">
-/* Nur Grössen und Anordnung für den Fernseher – Farben, Hintergrund, Logos bleiben wie auf der Live-Seite */
+/* TV-Rotation: Tabelle 20 s → Spiele 10 s → Werbung 7 s. Farben und Logos wie auf der Live-Seite. */
 html,body{height:100vh!important;overflow:hidden!important}
-body{display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;min-height:0!important}
-body>header{padding:1vh 2vw!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3vw!important}
+body{display:grid!important;grid-template-rows:12vh minmax(0,1fr)!important;min-height:0!important}
+body>header{padding:0 2vw!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3vw!important;overflow:hidden}
 body>header .brand{margin:0!important}
-body>header .brand .header-baudicht-logo{width:auto!important;height:13vh!important;max-height:none!important;transform:scale(1.18)!important}
+body>header .brand .header-baudicht-logo{width:auto!important;height:11vh!important;max-height:none!important;transform:scale(1.18)!important}
 body>header p{margin:0!important;font-size:3vh!important}
-#tvclock{font-size:3.4vh;font-weight:900;color:#ffeb00;letter-spacing:2px;font-variant-numeric:tabular-nums}
-.tv-main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:2vw;padding:1.6vh 2vw 1.6vh;min-height:0}
-body #table.tab{display:flex!important;flex-direction:column!important;margin:0!important;padding:0!important;max-width:none!important;width:auto!important;min-height:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
-body #table.tab h2{margin:0 0 .8vh!important;font-size:3vh!important;padding:0!important}
-body #table.tab #standings{flex:1;min-height:0;overflow:hidden!important}
-body #table.tab #standings table{height:100%;table-layout:fixed;font-size:2.15vh!important}
-body #table.tab #standings th,body #table.tab #standings td{padding:0 .7vw!important;height:auto!important;line-height:1.1!important;font-size:2.15vh!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body #table.tab #standings th{padding:.6vh .7vw!important}
-body #table.tab #standings col.rank-col{width:6%}body #table.tab #standings col.team-col{width:58%}
-body #table.tab #standings .team-cell{gap:.8vw!important}
-body #table.tab #standings .team-cell img.team-logo{width:2.7vh!important;height:2.7vh!important;padding:.15vh!important;border-radius:.5vh!important;flex:none}
-body #table.tab #standings .team-info{display:flex;align-items:center;gap:.8vw;min-width:0}
-body #table.tab #standings .team-name{overflow:hidden;text-overflow:ellipsis}
-body #table.tab #standings tr.qualification-divider td{font-size:1.6vh!important;padding:.2vh!important}
-body #nextmatch{margin:0!important;width:auto!important;max-width:none!important;align-self:start;padding:2.4vh 1.4vw!important}
-body #nextmatch .next-label,body #nextmatch .ready-divider{font-size:2.2vh!important;margin-bottom:1.2vh}
-body #nextmatch .ready-divider{margin-top:2.4vh}
-body #nextmatch .next-teams{align-items:center}
-body #nextmatch .next-teams>span{display:flex!important;flex-direction:column!important;align-items:center!important;gap:1vh}
-body #nextmatch .next-teams>span img.team-logo{width:9vh!important;height:9vh!important}
-body #nextmatch .next-teams>span>span{font-size:3vh!important}
-body #nextmatch .next-teams strong{font-size:2.6vh}
-body #nextmatch .next-time{font-size:2.2vh!important;margin-top:1.2vh}
-#tvstatus{position:fixed;right:1.2vw;bottom:.8vh;z-index:5;font:600 1.5vh Arial,sans-serif;color:#9ec8ff;opacity:.8}
+#tvclock{font-size:3.6vh;font-weight:900;color:#ffeb00;letter-spacing:2px;font-variant-numeric:tabular-nums}
+.stage{position:relative;min-height:0}
+.view{position:absolute;inset:0;padding:2vh 2.5vw 3vh;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
+.view.on{opacity:1;visibility:visible;transition:opacity .7s ease}
+@media (prefers-reduced-motion:reduce){.view{transition:none!important}}
+
+/* Tabelle in zwei Spalten */
+body #table.tab{display:flex!important;flex-direction:column!important;margin:0!important;padding:0!important;max-width:none!important;width:auto!important;height:100%!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body #table.tab h2{margin:0 0 1vh!important;font-size:3.6vh!important;padding:0!important;text-align:center}
+body #table.tab #standings{flex:1;min-height:0;overflow:hidden!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2vw;align-items:start}
+html body #table.tab #standings table{table-layout:fixed!important;width:100%!important;margin:0!important}
+html body #table.tab #standings th,html body #table.tab #standings td{padding:0 .6vw!important;height:5.25vh!important;line-height:1.05!important;font-size:2.8vh!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;vertical-align:middle!important}
+html body #table.tab #standings th{height:4.4vh!important;font-size:2.3vh!important;text-align:center!important}
+html body #table.tab #standings th.tl{text-align:left!important}
+html body #table.tab #standings td.n{text-align:center!important}
+html body #table.tab #standings .team-cell{display:table-cell!important}
+html body #table.tab #standings .team-info{display:flex!important;align-items:center!important;gap:.8vw!important;min-width:0}
+html body #table.tab #standings .team-cell img.team-logo{width:4vh!important;height:4vh!important;min-width:0!important;max-width:none!important;padding:.2vh!important;border-radius:.6vh!important;flex:none!important;object-fit:contain!important}
+html body #table.tab #standings .team-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #table.tab #standings tbody tr.zq{background:rgba(35,145,85,.16)!important}
+html body #table.tab #standings tbody tr.zq td:first-child{border-left:3px solid #35a66a!important}
+html body #table.tab #standings tbody tr.zp{background:rgba(255,220,70,.10)!important}
+html body #table.tab #standings tbody tr.zp td:first-child{border-left:3px solid rgba(255,220,70,.5)!important}
+html body #table.tab #standings tr.qualification-divider td{height:3vh!important;font-size:1.9vh!important;padding:0!important;text-align:center!important;color:#9ec8ff!important}
+
+/* Spiele gross */
+#v-games{display:flex;align-items:center;justify-content:center}
+body #nextmatch{margin:0!important;width:min(78vw,140vh)!important;max-width:none!important;padding:3.5vh 3vw!important}
+body #nextmatch .next-label,body #nextmatch .ready-divider{font-size:3vh!important;margin-bottom:2vh}
+body #nextmatch .current-game{padding-bottom:3vh!important}
+body #nextmatch .ready-divider{margin-top:3vh}
+body #nextmatch .next-teams{align-items:center;column-gap:3vw!important}
+body #nextmatch .next-teams>span{display:flex!important;flex-direction:column!important;align-items:center!important;gap:1.4vh;min-width:0;text-align:center}
+body #nextmatch .next-teams>span img.team-logo{width:12vh!important;height:12vh!important;flex:none}
+body #nextmatch .next-teams>span>span{font-size:4.6vh!important;line-height:1.1;overflow:hidden;text-overflow:ellipsis}
+body #nextmatch .next-teams strong{font-size:3.6vh}
+body #nextmatch .next-time{font-size:2.8vh!important;margin-top:2vh}
+
+/* Werbung */
+#v-ad{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh}
+#v-ad h2{margin:0;font:900 3.4vh Arial,Helvetica,sans-serif;letter-spacing:.5vw;color:#9ec8ff;text-transform:uppercase}
+.adcard{width:min(80vw,120vh);height:62vh;border-radius:2.4vh;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 2vh 6vh rgba(0,0,0,.45);border:1px solid #3972c5}
+.adcard img{max-width:86%;max-height:82%;width:auto;height:auto;object-fit:contain;display:block}
+.adname{font:800 3vh Arial,Helvetica,sans-serif;color:#fff;letter-spacing:.2vw}
+
+/* Fortschrittsbalken und Status */
+#bar{position:fixed;left:0;bottom:0;height:.6vh;background:#ffeb00;z-index:6;width:0}
+#tvstatus{position:fixed;right:1.2vw;bottom:1vh;z-index:6;font:600 1.5vh Arial,sans-serif;color:#9ec8ff;opacity:.75}
 #tvstatus.bad{color:#ff7a7a;opacity:1}
 </style>
 </head>
 <body>
 <header><div class="brand"><img class="header-baudicht-logo" src="Baudicht%20Original%20Richtig.png" alt="BauDicht AG Original Logo"></div><p>06. DEZEMBER 2026 · GAIS</p><span id="tvclock">--:--</span></header>
 
-<div class="tv-main">
-  <section id="table" class="tab"><h2>Live-Tabelle</h2><div id="standings"></div></section>
+<main class="stage">
+  <div class="view on" id="v-table">
+    <section id="table" class="tab"><h2>Live-Tabelle</h2><div id="standings"></div></section>
+  </div>
 
-  <section id="nextmatch" class="next-match">
-    <div class="current-game">
-      <div class="next-label">AKTUELL / AUF DEM FELD</div>
-      <div class="next-teams"><span id="currentHome">–</span><strong>VS</strong><span id="currentAway">–</span></div>
-      <div id="currentTime" class="next-time">Spielplan wird geladen…</div>
-    </div>
-    <div class="ready-divider">NÄCHSTES SPIEL · READY MACHEN</div>
-    <div class="next-teams"><span id="nextHome">–</span><strong>VS</strong><span id="nextAway">–</span></div>
-    <div id="nextTime" class="next-time">Spielplan wird geladen…</div>
-  </section>
-</div>
+  <div class="view" id="v-games">
+    <section id="nextmatch" class="next-match">
+      <div class="current-game">
+        <div class="next-label">AKTUELL / AUF DEM FELD</div>
+        <div class="next-teams"><span id="currentHome">–</span><strong>VS</strong><span id="currentAway">–</span></div>
+        <div id="currentTime" class="next-time">Spielplan wird geladen…</div>
+      </div>
+      <div class="ready-divider">NÄCHSTES SPIEL · READY MACHEN</div>
+      <div class="next-teams"><span id="nextHome">–</span><strong>VS</strong><span id="nextAway">–</span></div>
+      <div id="nextTime" class="next-time">Spielplan wird geladen…</div>
+    </section>
+  </div>
+
+  <div class="view" id="v-ad">
+    <h2>Unsere Sponsoren</h2>
+    <div class="adcard" id="adcard"><img id="adimg" alt=""></div>
+    <div class="adname" id="adname"></div>
+  </div>
+</main>
+<div id="bar"></div>
 <div id="tvstatus">verbinde …</div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
-  const POLL_MS = 5000;
+  /* ---------- Einstellungen ---------- */
+  const TABLE_S = 20, GAMES_S = 10, AD_S = 7, POLL_MS = 5000;
+  // Sponsoren wie auf Denis' Seite (Datei, Name, Hintergrund)
+  const SPONSORS = [
+    ['Bildschirmfoto 2026-11-25 um 19.41.26.png', 'mobilezone', '#ffffff'],
+    ['Bildschirmfoto 2026-11-25 um 19.41.38.png', 'Swiss Life Select', '#ffffff'],
+    ['Bildschirmfoto 2026-11-25 um 19.42.07.png', 'Nexi', '#3035a5'],
+    ['Bildschirmfoto 2026-11-25 um 19.42.29.png', 'Treff Bar Arbon', '#ffffff'],
+    ['east-group-original.png?v=20261202-2', 'EAST GROUP AG', '#ffffff'],
+    ['ASI-black.png?v=20261202-1', 'ASI', '#000000'],
+    ['Bildschirmfoto 2026-12-01 um 11.08.17.png', 'RECUP', '#101626'],
+    ['Das Malerteam.png', 'Das Malerteam', '#ffffff'],
+    ['Gianuzzi .png', 'Gianuzzi Bad- und Haustechnik', '#ffffff'],
+    ['WhatsApp Image 2026-11-26 at 19.31.07.jpeg', 'Helvetia Arlind Amidi', '#ffffff'],
+    ['mska-immobilien.svg?v=20261202-4', 'MSKA Immobilien GmbH', '#ffffff'],
+    ['schrifte müller.webp', 'Schriften Müller AG', '#ffffff']
+  ];
   const STAGES = [['playin','PLAYOFF'],['r16','ACHTELFINALE'],['qf','VIERTELFINALE'],['sf','HALBFINALE'],['third','SPIEL UM PLATZ 3'],['f','FINALE']];
+
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const played = m => m && m.hs != null && m.as != null && m.hs !== '' && m.as !== '';
+  const encPath = p => { const [f, q] = p.split('?'); return encodeURI(f) + (q ? '?' + q : ''); };
 
+  /* ---------- Uhr ---------- */
   const tick = () => { $('tvclock').textContent = new Date().toLocaleTimeString('de-CH', { hour:'2-digit', minute:'2-digit' }); };
   tick(); setInterval(tick, 10000);
 
+  /* ---------- Sponsoren vorladen ---------- */
+  SPONSORS.forEach(s => { const i = new Image(); i.src = encPath(s[0]); });
+
+  /* ---------- Daten ---------- */
   const cfg = window.BAUDICHT_CONFIG || {};
   let db = null;
   try { db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY); } catch (e) {}
-
   const SOURCES = [['tournament_state','state'],['baudicht_state','payload']];
   let srcIdx = 0, lastJson = '';
   async function load() {
@@ -116,14 +173,19 @@ body #nextmatch .next-time{font-size:2.2vh!important;margin-top:1.2vh}
       if (hs > as) { h.s++; h.p += 3; a.nl++; } else if (hs < as) { a.s++; a.p += 3; h.nl++; } else { h.u++; a.u++; h.p++; a.p++; }
     }
     rows.sort((x, y) => y.p - x.p || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || String(x.n).localeCompare(String(y.n)));
-    let html = '<table><colgroup><col class="rank-col"><col class="team-col"><col><col><col><col><col><col></colgroup>' +
-      '<thead><tr><th>#</th><th>Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>TD</th><th>Pkt</th></tr></thead><tbody>';
+    const half = Math.ceil(rows.length / 2);
+    const head = '<colgroup><col style="width:8%"><col style="width:50%"><col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:7%"></colgroup>' +
+      '<thead><tr><th>#</th><th class="tl">Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>TD</th><th>Pkt</th></tr></thead><tbody>';
+    const rowHtml = (r, k) => `<tr class="${k < 8 ? 'zq' : 'zp'}"><td class="n">${k + 1}</td><td class="team-cell"><span class="team-info">${logo(s, r.i)}<span class="team-name">${esc(r.n)}</span></span></td>` +
+      `<td class="n">${r.sp}</td><td class="n">${r.s}</td><td class="n">${r.u}</td><td class="n">${r.nl}</td><td class="n">${r.gf - r.ga}</td><td class="n"><b>${r.p}</b></td></tr>`;
+    let left = '<table>' + head, right = '<table>' + head;
     rows.forEach((r, k) => {
-      if (k === 8) html += '<tr class="qualification-divider"><td colspan="8">PLAYOFF-RUNDE · PLÄTZE 9–24</td></tr>';
-      html += `<tr><td>${k + 1}</td><td class="team-cell"><span class="team-info">${logo(s, r.i)}<span class="team-name">${esc(r.n)}</span></span></td>` +
-        `<td>${r.sp}</td><td>${r.s}</td><td>${r.u}</td><td>${r.nl}</td><td>${r.gf - r.ga}</td><td><b>${r.p}</b></td></tr>`;
+      if (k < half) {
+        if (k === 8) left += '<tr class="qualification-divider"><td colspan="8">PLAYOFF-RUNDE · PLÄTZE 9–24</td></tr>';
+        left += rowHtml(r, k);
+      } else right += rowHtml(r, k);
     });
-    $('standings').innerHTML = html + '</tbody></table>';
+    $('standings').innerHTML = left + '</tbody></table>' + right + '</tbody></table>';
   }
 
   function renderNext(s) {
@@ -154,7 +216,37 @@ body #nextmatch .next-time{font-size:2.2vh!important;margin-top:1.2vh}
     } catch (e) { st.className = 'bad'; st.textContent = 'keine Verbindung – versuche weiter'; }
   }
   poll(); setInterval(poll, POLL_MS);
-  try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {}
+
+  /* ---------- Rotation: Tabelle → Spiele → Werbung ---------- */
+  let adIdx = -1;
+  try { adIdx = parseInt(localStorage.getItem('bdtvAd') ?? '-1', 10); if (isNaN(adIdx)) adIdx = -1; } catch (e) {}
+  const PHASES = [['v-table', TABLE_S], ['v-games', GAMES_S], ['v-ad', AD_S]];
+  let phase = -1;
+
+  function showAd() {
+    adIdx = (adIdx + 1) % SPONSORS.length;
+    try { localStorage.setItem('bdtvAd', String(adIdx)); } catch (e) {}
+    const [file, name, bg] = SPONSORS[adIdx];
+    $('adcard').style.background = bg;
+    $('adimg').src = encPath(file);
+    $('adimg').alt = name;
+    $('adname').textContent = name;
+  }
+
+  function next() {
+    phase = (phase + 1) % PHASES.length;
+    const [id, secs] = PHASES[phase];
+    if (id === 'v-ad') showAd();
+    for (const [vid] of PHASES) $(vid).classList.toggle('on', vid === id);
+    const bar = $('bar');
+    bar.style.transition = 'none'; bar.style.width = '0';
+    void bar.offsetWidth;
+    bar.style.transition = `width ${secs}s linear`; bar.style.width = '100%';
+    setTimeout(next, secs * 1000);
+  }
+  next();
+
+  try { navigator.wakeLock?.request('screen').catch(() => {}); } catch (e) {}
 }
 </script>
 </body>

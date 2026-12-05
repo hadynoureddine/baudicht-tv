@@ -262,7 +262,9 @@ td b{color:#ffeb00}
   /* ---------- Playoffs ---------- */
   const params = new URLSearchParams(location.search);
   const TEST = (params.get('test') || '').toLowerCase();
-  const FORCE = (params.get('modus') || '').toLowerCase();
+  let FORCE = (params.get('modus') || '').toLowerCase();
+  const FORCE_TREE = FORCE === 'baum';      // ?modus=baum → Turnierbaum sofort, auch wenn Play-in noch offen
+  if (FORCE_TREE) FORCE = 'playoffs';
   const OFFS = { playin:48, r16:56, qf:64, sf:68, third:70, f:71 };
   let LIVE = null, STATE = null;
 
@@ -321,7 +323,7 @@ td b{color:#ffeb00}
 
   function renderBracket(s) {
     const B = buildBracket(s);
-    const piOpen = B.playin.some(m => !played(m));
+    const piOpen = !FORCE_TREE && B.playin.some(m => !played(m));
     if (piOpen) {
       $('bkTitle').textContent = 'Playoffs · Wer spielt gegen wen?';
       $('bracket').className = 'bk pi';
